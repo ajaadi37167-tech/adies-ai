@@ -23,7 +23,7 @@ def chat():
     global API_KEY
 
     cloudflare_env = request.environ.get("workers.env")
-API_KEY = getattr(cloudflare_env, "GEMINI_API_KEY", None)
+    API_KEY = getattr(cloudflare_env, "GEMINI_API_KEY", None)
 
     if not API_KEY:
         return jsonify({"error": "API KEY belum tersedia di server."}), 500
@@ -39,11 +39,11 @@ API_KEY = getattr(cloudflare_env, "GEMINI_API_KEY", None)
         sid = str(uuid.uuid4())
         session["sid"] = sid
 
-    if sid not in percakapan:
-        percakapan[sid] = []
-
-    riwayat = percakapan[sid]
-    riwayat.append({"role": "user", "parts": [{"text": pesan}]})
+    riwayat = percakapan.get(sid, [])
+    riwayat.append({
+        "role": "user",
+        "parts": [{"text": pesan}]
+    })
 
     url = (
         "https://generativelanguage.googleapis.com/v1beta/"
@@ -85,18 +85,15 @@ API_KEY = getattr(cloudflare_env, "GEMINI_API_KEY", None)
         })
 
         percakapan[sid] = riwayat[-12:]
-
         return jsonify({"reply": jawaban})
 
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", errors="replace")
-        riwayat.pop()
         return jsonify({
             "error": "Gemini API error: " + detail[:500]
         }), 502
 
     except Exception as e:
-        riwayat.pop()
         return jsonify({"error": str(e)}), 500
 
 
