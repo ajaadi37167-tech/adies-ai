@@ -10,7 +10,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET", "adies-secret-local-2026")
 
 MODEL = "gemini-3.5-flash-lite"
-API_KEY = os.environ.get("GEMINI_API_KEY")
+API_KEY = None
 
 percakapan = {}
 
@@ -22,7 +22,8 @@ def beranda():
 def chat():
     global API_KEY
 
-    API_KEY = os.environ.get("GEMINI_API_KEY")
+    cloudflare_env = request.environ.get("workers.env")
+API_KEY = getattr(cloudflare_env, "GEMINI_API_KEY", None)
 
     if not API_KEY:
         return jsonify({"error": "API KEY belum tersedia di server."}), 500
