@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADIES AI | Hacker Edition</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050d09;color:#d6ffe2;
+ font-family:monospace;min-height:100vh;
+ display:flex;justify-content:center;
+}
+.app{width:100%;max-width:850px;padding:18px}
+header{
+ border-bottom:1px solid #1b633c;padding:15px 5px;
+ display:flex;justify-content:space-between;align-items:center
+}
+.logo{color:#4cff91;font-size:24px;font-weight:bold}
+.status{color:#4cff91;font-size:11px}
+.panel{
+ margin-top:18px;border:1px solid #205d3b;
+ border-radius:12px;background:#09170f;overflow:hidden
+}
+.heading{padding:18px;border-bottom:1px solid #205d3b}
+h1{color:#4cff91;margin:0 0 8px}
+.heading p{color:#8da997;font-size:12px}
+#chat{
+ height:55vh;min-height:300px;overflow-y:auto;
+ padding:16px;display:flex;flex-direction:column;gap:14px
+}
+.message{padding:12px;border-radius:8px;white-space:pre-wrap;line-height:1.5}
+.user{background:#123d28;align-self:flex-end;max-width:85%}
+.ai{background:#10251a;border:1px solid #205d3b;align-self:flex-start;max-width:95%}
+.name{color:#4cff91;font-size:11px;margin-bottom:5px}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid #205d3b}
+input{
+ flex:1;min-width:0;background:#07110b;color:white;
+ border:1px solid #286543;padding:13px;border-radius:7px;
+ outline:none
+}
+button{
+ background:#176b3b;color:white;border:0;
+ border-radius:7px;padding:12px 16px;font-weight:bold
+}
+button:disabled{opacity:.5}
+.actions{display:flex;justify-content:space-between;padding:12px;color:#8da997;font-size:11px}
+.actions button{background:#193522;font-size:11px}
+footer{text-align:center;color:#53735e;font-size:10px;padding:18px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">[ ADIES://AI ]</div>
+ <div class="status">● SYSTEM READY</div>
+</header>
+<div class="panel">
+ <div class="heading">
+  <h1>HELLO, OPERATOR.</h1>
+  <p>PERSONAL ARTIFICIAL INTELLIGENCE SYSTEM</p>
+ </div>
+ <div id="chat">
+  <div class="message ai">
+   <div class="name">ADIES AI</div>
+   Sistem siap. Selamat datang, Operator. Apa yang bisa saya bantu?
+  </div>
+ </div>
+ <form id="form">
+  <input id="message" placeholder="Ketik pesan kepada ADIES..." autocomplete="off">
+  <button id="send">KIRIM</button>
+ </form>
+ <div class="actions">
+  <span>GEMINI ENGINE</span>
+  <button id="clear" type="button">HAPUS CHAT</button>
+ </div>
+</div>
+<footer>ADIES AI • HACKER EDITION • SECURE SERVER</footer>
+</div>
+<script>
+const chat=document.getElementById("chat");
+const form=document.getElementById("form");
+const input=document.getElementById("message");
+const send=document.getElementById("send");
+
+function tampil(teks,jenis){
+ const div=document.createElement("div");
+ div.className="message "+jenis;
+ const name=document.createElement("div");
+ name.className="name";
+ name.textContent=jenis==="user"?"OPERATOR":"ADIES AI";
+ const isi=document.createElement("div");
+ isi.textContent=teks;
+ div.append(name,isi);
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+form.addEventListener("submit",async(e)=>{
+ e.preventDefault();
+ const pesan=input.value.trim();
+ if(!pesan)return;
+ tampil(pesan,"user");
+ input.value="";
+ send.disabled=true;
+ send.textContent="...";
+ try{
+  const res=await fetch("/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:pesan})
+  });
+  const data=await res.json();
+  tampil(data.reply||data.error||"Tidak ada jawaban.","ai");
+ }catch(err){
+  tampil("Koneksi gagal: "+err.message,"ai");
+ }
+ send.disabled=false;
+ send.textContent="KIRIM";
+ input.focus();
+});
+
+document.getElementById("clear").addEventListener("click",async()=>{
+ await fetch("/api/clear",{method:"POST"});
+ chat.innerHTML="";
+ tampil("Percakapan baru dimulai. Ada yang bisa saya bantu?","ai");
+});
+</script>
+</body>
+</html>
