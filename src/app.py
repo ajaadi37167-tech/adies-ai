@@ -5,6 +5,7 @@ import urllib.request
 import urllib.error
 
 from flask import Flask, render_template, request, jsonify, session
+from workers import env
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET", "adies-secret-local-2026")
@@ -22,8 +23,7 @@ def beranda():
 def chat():
     global API_KEY
 
-    cloudflare_env = request.environ.get("workers.env")
-    API_KEY = getattr(cloudflare_env, "GEMINI_API_KEY", None)
+    API_KEY = env.GEMINI_API_KEY
 
     if not API_KEY:
         return jsonify({"error": "API KEY belum tersedia di server."}), 500
